@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Contrato Oficial de Relación</title>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --legal-blue: #2c3e50;
+            --paper-bg: #fdfdfd;
+            --seal-red: #b33939;
+        }
+
+        * { box-sizing: border-box; touch-action: manipulation; }
+
+        body {
+            background-color: #e0e0e0;
+            font-family: 'Times New Roman', Times, serif;
+            display: flex;
+            justify-content: center;
+            padding: 20px 10px;
+            margin: 0;
+        }
+
+        /* El Documento */
+        .contract {
+            background-color: var(--paper-bg);
+            width: 100%;
+            max-width: 600px;
+            padding: 40px 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            border: 1px solid #ddd;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header {
+            text-align: center;
+            border-bottom: 2px solid var(--legal-blue);
+            margin-bottom: 30px;
+            padding-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 1.5rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--legal-blue);
+            margin: 0;
+        }
+
+        .subtitle {
+            font-size: 0.8rem;
+            font-style: italic;
+            color: #666;
+        }
+
+        .clause {
+            margin-bottom: 20px;
+            line-height: 1.5;
+            text-align: justify;
+        }
+
+        .clause b {
+            color: var(--legal-blue);
+        }
+
+        /* Área de Firma */
+        .signature-section {
+            margin-top: 40px;
+            text-align: center;
+        }
+
+        #signature-pad {
+            border-bottom: 2px solid #333;
+            background-color: #f9f9f9;
+            cursor: crosshair;
+            width: 100%;
+            height: 150px;
+            touch-action: none; /* Crucial para móviles */
+        }
+
+        .sig-label {
+            font-size: 0.9rem;
+            margin-top: 10px;
+            display: block;
+            font-family: Arial, sans-serif;
+            font-weight: bold;
+        }
+
+        /* Sello de Aprobado */
+        #approved-seal {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) rotate(-20deg) scale(5);
+            border: 8px double var(--seal-red);
+            color: var(--seal-red);
+            font-family: Arial, sans-serif;
+            font-weight: 900;
+            padding: 10px 20px;
+            font-size: 3rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 10;
+        }
+
+        #approved-seal.show {
+            opacity: 0.7;
+            transform: translate(-50%, -50%) rotate(-15deg) scale(1);
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: var(--legal-blue);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-family: Arial, sans-serif;
+        }
+
+        @media (max-width: 480px) {
+            .contract { padding: 25px 15px; }
+            h1 { font-size: 1.2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="contract">
+        <header>
+            <h1>Contrato de Unión Afectiva</h1>
+            <div class="subtitle">Expediente No. AMOR-2026-INFINITO</div>
+        </header>
+
+        <div class="content">
+            <p>Por medio del presente documento, las partes involucradas aceptan las siguientes cláusulas irrevocables:</p>
+
+            <div class="clause">
+                <b>PRIMERA.</b> El "Sujeto A" se compromete a ceder el 50% de sus patatas fritas al "Sujeto B" sin derecho a reclamación posterior.
+            </div>
+
+            <div class="clause">
+                <b>SEGUNDA.</b> La elección de la película de los domingos será democrática, a menos que una de las partes ponga "cara triste", invalidando el proceso.
+            </div>
+
+            <div class="clause">
+                <b>TERCERA.</b> Se establece un protocolo de mínimo 3 abrazos diarios con una duración no inferior a 10 segundos cada uno.
+            </div>
+
+            <div class="clause">
+                <b>CUARTA.</b> Queda terminantemente prohibido ver capítulos de "nuestra serie" a solas. El incumplimiento conlleva una multa de helado artesanal.
+            </div>
+
+            <div class="clause">
+                <b>QUINTA.</b> En caso de discusión, la parte que tenga la razón deberá recibir un beso, y la parte que no la tenga, deberá recibir dos besos por el esfuerzo.
+            </div>
+        </div>
+
+        <div class="signature-section">
+            <canvas id="signature-pad"></canvas>
+            <span class="sig-label">Firma del Afortunado/a</span>
+            <button onclick="clearPad()">Borrar y reintentar</button>
+            <button onclick="finalize()" id="final-btn" style="background: var(--seal-red);">Formalizar Contrato</button>
+        </div>
+
+        <div id="approved-seal">APROBADO</div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('signature-pad');
+        const ctx = canvas.getContext('2d');
+        let drawing = false;
+
+        // Ajustar canvas al tamaño real mostrado
+        function resizeCanvas() {
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            canvas.width = canvas.offsetWidth * ratio;
+            canvas.height = canvas.offsetHeight * ratio;
+            ctx.scale(ratio, ratio);
+            ctx.strokeStyle = "#1a2a6c";
+            ctx.lineWidth = 2;
+            ctx.lineCap = "round";
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // Eventos de dibujo (Mouse y Touch)
+        function startDrawing(e) {
+            drawing = true;
+            draw(e);
+        }
+
+        function stopDrawing() {
+            drawing = false;
+            ctx.beginPath();
+        }
+
+        function draw(e) {
+            if (!drawing) return;
+            e.preventDefault();
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = (e.clientX || e.touches[0].clientX) - rect.left;
+            const y = (e.clientY || e.touches[0].clientY) - rect.top;
+
+            ctx.lineTo(x, y);
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(x, y);
+        }
+
+        canvas.addEventListener('mousedown', startDrawing);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDrawing);
+
+        canvas.addEventListener('touchstart', startDrawing);
+        canvas.addEventListener('touchmove', draw);
+        canvas.addEventListener('touchend', stopDrawing);
+
+        function clearPad() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            document.getElementById('approved-seal').classList.remove('show');
+        }
+
+        function finalize() {
+            // Mostrar sello
+            document.getElementById('approved-seal').classList.add('show');
+            
+            // Lanzar confeti
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 },
+                colors: ['#2c3e50', '#b33939', '#e5c07b']
+            });
+
+            // Deshabilitar botón para evitar spam
+            document.getElementById('final-btn').innerText = "CONTRATO VIGENTE";
+            document.getElementById('final-btn').disabled = true;
+        }
+    </script>
+</body>
+</html>
